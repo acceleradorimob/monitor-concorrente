@@ -1,0 +1,6 @@
+*.tmp
+.tmp/
+credentials.json
+token.json
+.env
+execution/output/

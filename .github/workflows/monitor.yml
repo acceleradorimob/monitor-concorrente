@@ -1,0 +1,33 @@
+name: Monitor Concorrente Semanal
+
+on:
+  schedule:
+    - cron: "0 11 * * 1"  # toda segunda às 08:00 horário de Brasília (UTC-3)
+  workflow_dispatch:        # permite rodar manualmente pelo GitHub
+
+jobs:
+  run-monitor:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      - name: Rodar monitor
+        env:
+          COMPETITOR_NAME: ${{ secrets.COMPETITOR_NAME }}
+          AIRTABLE_TOKEN: ${{ secrets.AIRTABLE_TOKEN }}
+          AIRTABLE_BASE_ID: ${{ secrets.AIRTABLE_BASE_ID }}
+          AIRTABLE_TABLE_NAME: ${{ secrets.AIRTABLE_TABLE_NAME }}
+          START_URL: ${{ secrets.START_URL }}
+          MAX_PAGES: ${{ secrets.MAX_PAGES }}
+          REQUEST_DELAY: ${{ secrets.REQUEST_DELAY }}
+        run: python execution/run_monitor.py
