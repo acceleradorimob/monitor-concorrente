@@ -30,4 +30,6 @@ jobs:
           START_URL: ${{ secrets.START_URL }}
           MAX_PAGES: ${{ secrets.MAX_PAGES }}
           REQUEST_DELAY: ${{ secrets.REQUEST_DELAY }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python execution/run_monitor.py

@@ -27,6 +27,8 @@ SITEMAP_URL         = "https://www.imobillenegocios.com.br/sitemap.xml"
 AIRTABLE_TOKEN      = os.getenv("AIRTABLE_TOKEN")
 AIRTABLE_BASE_ID    = os.getenv("AIRTABLE_BASE_ID")
 AIRTABLE_TABLE_NAME = os.getenv("AIRTABLE_TABLE_NAME", "urls")
+TELEGRAM_TOKEN      = os.getenv("TELEGRAM_TOKEN")
+TELEGRAM_CHAT_ID    = os.getenv("TELEGRAM_CHAT_ID")
 TODAY               = str(date.today())
 
 OUTPUT_DIR = "execution/output"
@@ -163,7 +165,24 @@ def activate_novo(novo_records):
     _run_batches(records, _patch_batch)
 
 
-# ── MENSAGEM WHATSAPP ─────────────────────────────────────────────────────────
+# ── TELEGRAM ─────────────────────────────────────────────────────────────────
+
+def send_telegram(message):
+    if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
+        print("[TELEGRAM] Token ou Chat ID não configurados, pulando.")
+        return
+    r = requests.post(
+        f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
+        json={"chat_id": TELEGRAM_CHAT_ID, "text": message},
+        timeout=15,
+    )
+    if r.status_code == 200:
+        print("[TELEGRAM] Mensagem enviada com sucesso.")
+    else:
+        print(f"[TELEGRAM] Erro {r.status_code}: {r.text[:200]}")
+
+
+# ── MENSAGEM ──────────────────────────────────────────────────────────────────
 
 def build_message(new_urls, removed_urls):
     lines = [f"📊 *Monitor Concorrente — {COMPETITOR}*", f"📅 {TODAY}", ""]
@@ -231,6 +250,9 @@ def main():
         f.write(message)
 
     print("\n" + message)
+
+    send_telegram(message)
+
     print("\n[FIM] Execução concluída com sucesso.")
 
 
